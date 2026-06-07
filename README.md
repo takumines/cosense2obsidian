@@ -41,7 +41,7 @@ python -m src.cli --project myproj --input data/myproj.json --vault "/path/to/va
 ## テスト
 
 ```bash
-python -m pytest tests/
+python -m unittest discover -s tests -v
 ```
 
 ## 設計
