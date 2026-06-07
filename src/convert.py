@@ -37,3 +37,14 @@ def build_name_map(pages: list) -> dict:
         used[candidate.lower()] = title
         name_map[title] = candidate
     return name_map
+
+
+def parse_indent(line: str):
+    """先頭インデント(全角スペース/タブ/半角スペース)を段数に変換。
+
+    戻り値: (深さ, インデント除去後テキスト)
+    """
+    i = 0
+    while i < len(line) and line[i] in ("　", "\t", " "):
+        i += 1
+    return i, line[i:]

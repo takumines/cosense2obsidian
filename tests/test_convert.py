@@ -29,5 +29,20 @@ class TestBuildNameMap(unittest.TestCase):
         self.assertNotEqual(nm["API"], nm["api"])  # 別ファイル名になる
 
 
+class TestParseIndent(unittest.TestCase):
+    def test_no_indent(self):
+        from src.convert import parse_indent
+        self.assertEqual(parse_indent("hello"), (0, "hello"))
+
+    def test_halfwidth_space(self):
+        from src.convert import parse_indent
+        self.assertEqual(parse_indent(" hello"), (1, "hello"))
+
+    def test_fullwidth_then_tab(self):
+        from src.convert import parse_indent
+        # 全角スペース + タブ = 深さ2
+        self.assertEqual(parse_indent("　\thello"), (2, "hello"))
+
+
 if __name__ == "__main__":
     unittest.main()
