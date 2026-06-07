@@ -44,5 +44,64 @@ class TestParseIndent(unittest.TestCase):
         self.assertEqual(parse_indent("　\thello"), (2, "hello"))
 
 
+class TestConvertInline(unittest.TestCase):
+    def _c(self, text, name_map=None, tag_style="wikilink"):
+        from src.convert import convert_inline
+        return convert_inline(text, name_map or {}, tag_style)
+
+    def test_internal_link(self):
+        self.assertEqual(self._c("see [Page Name] here"),
+                         "see [[Page Name]] here")
+
+    def test_internal_link_uses_name_map(self):
+        self.assertEqual(self._c("[a/b]", {"a/b": "a／b"}), "[[a／b]]")
+
+    def test_internal_link_strips_line_anchor(self):
+        self.assertEqual(self._c("[Page#671b0a]"), "[[Page]]")
+
+    def test_hashtag_to_wikilink(self):
+        self.assertEqual(self._c("foo #DDD bar"), "foo [[DDD]] bar")
+
+    def test_hashtag_style_hashtag(self):
+        self.assertEqual(self._c("#DDD", tag_style="hashtag"), "#DDD")
+
+    def test_hashtag_style_both(self):
+        self.assertEqual(self._c("#DDD", tag_style="both"), "#DDD [[DDD]]")
+
+    def test_url_fragment_not_treated_as_tag(self):
+        # URL中の #fragment はタグにしない（前が空白でない）
+        self.assertEqual(self._c("https://x.com/a#b"), "https://x.com/a#b")
+
+    def test_bold(self):
+        self.assertEqual(self._c("[* strong]"), "**strong**")
+
+    def test_italic(self):
+        self.assertEqual(self._c("[/ em]"), "*em*")
+
+    def test_strike(self):
+        self.assertEqual(self._c("[- del]"), "~~del~~")
+
+    def test_highlight(self):
+        self.assertEqual(self._c("[! hi]"), "==hi==")
+
+    def test_external_link_label_first(self):
+        self.assertEqual(self._c("[jwt.io https://jwt.io/]"),
+                         "[jwt.io](https://jwt.io/)")
+
+    def test_external_link_url_first(self):
+        self.assertEqual(self._c("[https://jwt.io/ jwt.io]"),
+                         "[jwt.io](https://jwt.io/)")
+
+    def test_image(self):
+        self.assertEqual(self._c("[https://example.com/x.png]"),
+                         "![](https://example.com/x.png)")
+
+    def test_icon_removed(self):
+        self.assertEqual(self._c("[/icons/GitHub_2.icon] hi"), " hi")
+
+    def test_formula(self):
+        self.assertEqual(self._c("[$ x^2]"), "$x^2$")
+
+
 if __name__ == "__main__":
     unittest.main()
