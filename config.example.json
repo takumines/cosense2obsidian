@@ -1,0 +1,6 @@
+{
+  "project": "your-scrapbox-project-name",
+  "input": "data/your-scrapbox-project-name.json",
+  "vault": "/absolute/path/to/your/obsidian/vault",
+  "tag_style": "wikilink"
+}

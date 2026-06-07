@@ -1,11 +1,17 @@
-# エクスポートしたScrapboxデータ（個人データのためコミットしない）
+# --- 個人情報・ローカル設定（Git管理外）---
+# エクスポートしたScrapboxデータ（個人の知識データ）
 data/*.json
+!data/.gitkeep
+# ローカル設定（vaultの絶対パス・プロジェクト名など個人情報を含む）
+config.json
+# 個人的な作業メモ
+NOTES.local.md
 
-# Python
+# --- Python ---
 __pycache__/
 *.pyc
 .venv/
 .pytest_cache/
 
-# OS
+# --- OS ---
 .DS_Store
