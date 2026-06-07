@@ -136,5 +136,35 @@ class TestConvertLines(unittest.TestCase):
         )
 
 
+class TestPage(unittest.TestCase):
+    def test_frontmatter(self):
+        from src.convert import build_frontmatter
+        page = {"title": "My Page", "created": 1726282522, "updated": 1726282569}
+        fm = build_frontmatter(page, "myproj")
+        self.assertIn("created: 2024-09-14", fm)
+        self.assertIn("updated: 2024-09-14", fm)
+        self.assertIn("source: https://scrapbox.io/myproj/My%20Page", fm)
+        self.assertTrue(fm.startswith("---\n"))
+        self.assertTrue(fm.endswith("\n---"))
+
+    def test_convert_page(self):
+        from src.convert import convert_page, build_name_map
+        from src.config import Config
+        page = {
+            "title": "Home",
+            "created": 1726282522,
+            "updated": 1726282569,
+            "lines": ["Home", "see [Other]", "#tag1"],
+        }
+        nm = build_name_map([page, {"title": "Other"}, {"title": "tag1"}])
+        cfg = Config(project="myproj", input="i", vault="v")
+        filename, content = convert_page(page, nm, cfg)
+        self.assertEqual(filename, "Home.md")
+        self.assertIn("# Home", content)        # タイトル見出し
+        self.assertIn("[[Other]]", content)     # リンク保持
+        self.assertIn("[[tag1]]", content)      # タグ→wikilink
+        self.assertNotIn("\nHome\nsee", content)  # 先頭のtitle行は本文から除外
+
+
 if __name__ == "__main__":
     unittest.main()

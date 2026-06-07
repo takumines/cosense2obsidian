@@ -2,6 +2,8 @@ import re
 import urllib.parse
 from datetime import datetime, timezone
 
+from .loader import normalize_lines
+
 _INVALID = {
     "/": "／", "\\": "＼", ":": "：", "*": "＊", "?": "？",
     '"': "＂", "<": "＜", ">": "＞", "|": "｜",
@@ -205,3 +207,39 @@ def convert_lines(lines: list, name_map: dict = None, tag_style: str = "wikilink
         i += 1
 
     return "\n".join(out)
+
+
+def _fmt_date(unix) -> str:
+    if not unix:
+        return ""
+    return datetime.fromtimestamp(unix, tz=timezone.utc).strftime("%Y-%m-%d")
+
+
+def build_frontmatter(page: dict, project: str) -> str:
+    lines = ["---"]
+    created = _fmt_date(page.get("created"))
+    updated = _fmt_date(page.get("updated"))
+    title = page.get("title", "")
+    if created:
+        lines.append(f"created: {created}")
+    if updated:
+        lines.append(f"updated: {updated}")
+    if project:
+        source = f"https://scrapbox.io/{project}/{urllib.parse.quote(title)}"
+        lines.append(f"source: {source}")
+    lines.append("---")
+    return "\n".join(lines)
+
+
+def convert_page(page: dict, name_map: dict, config) -> tuple:
+    """1ページを (ファイル名, Markdown本文) へ変換する。"""
+    title = page.get("title", "")
+    lines = normalize_lines(page)
+    # 先頭行はタイトルと重複するため本文から除外
+    if lines and lines[0] == title:
+        lines = lines[1:]
+    fm = build_frontmatter(page, config.project)
+    body = convert_lines(lines, name_map, config.tag_style)
+    filename = name_map.get(title, safe_filename(title)) + ".md"
+    content = f"{fm}\n\n# {title}\n\n{body}\n"
+    return filename, content
