@@ -67,8 +67,8 @@ def _convert_tag(tag: str, tag_style: str) -> str:
 
 
 def _convert_bracket(inner: str, name_map: dict) -> str:
-    # アイコン参照は除去
-    if re.match(r"^/.*\.icon$", inner):
+    # アイコン参照は除去（[/icons/x.icon] / [/project/x.icon] / [名前.icon] すべて）
+    if inner.endswith(".icon"):
         return ""
     # 数式
     if inner.startswith("$ "):
