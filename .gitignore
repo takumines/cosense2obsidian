@@ -1,0 +1,11 @@
+# エクスポートしたScrapboxデータ（個人データのためコミットしない）
+data/*.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# OS
+.DS_Store
