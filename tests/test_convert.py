@@ -99,6 +99,11 @@ class TestConvertInline(unittest.TestCase):
     def test_icon_removed(self):
         self.assertEqual(self._c("[/icons/GitHub_2.icon] hi"), " hi")
 
+    def test_icon_without_slash_removed(self):
+        # スラッシュなしのアイコン記法（[名前.icon]）も除去する
+        self.assertEqual(self._c("[hr.icon]"), "")
+        self.assertEqual(self._c("[takumines.icon] hi"), " hi")
+
     def test_formula(self):
         self.assertEqual(self._c("[$ x^2]"), "$x^2$")
 
