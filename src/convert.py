@@ -105,3 +105,103 @@ def convert_inline(text: str, name_map: dict = None, tag_style: str = "wikilink"
     text = _BRACKET_RE.sub(lambda m: _convert_bracket(m.group(1), name_map), text)
     text = _TAG_RE.sub(lambda m: m.group(1) + _convert_tag(m.group(2), tag_style), text)
     return text
+
+
+def _strip_one_level(line: str, base_depth: int) -> str:
+    """code/tableブロック内の行から (base_depth+1) 段ぶんのインデントを除去。"""
+    i = 0
+    while i < len(line) and i <= base_depth and line[i] in ("　", "\t", " "):
+        i += 1
+    return line[i:]
+
+
+def _render_table(rows: list) -> list:
+    if not rows:
+        return []
+    width = max(len(r) for r in rows)
+    rows = [r + [""] * (width - len(r)) for r in rows]
+    out = ["| " + " | ".join(rows[0]) + " |",
+           "| " + " | ".join(["---"] * width) + " |"]
+    for r in rows[1:]:
+        out.append("| " + " | ".join(r) + " |")
+    return out
+
+
+def convert_lines(lines: list, name_map: dict = None, tag_style: str = "wikilink") -> str:
+    """ページ本文(行のリスト)を Markdown 文字列へ変換する。"""
+    name_map = name_map or {}
+    out = []
+    i = 0
+    n = len(lines)
+    while i < n:
+        depth, text = parse_indent(lines[i])
+
+        # コードブロック: code:lang + 以降の深インデント行
+        m = re.match(r"^code:(.*)$", text)
+        if m:
+            lang = m.group(1).strip()
+            i += 1
+            code = []
+            while i < n:
+                d2, _ = parse_indent(lines[i])
+                if lines[i].strip() == "" or d2 > depth:
+                    code.append(_strip_one_level(lines[i], depth))
+                    i += 1
+                else:
+                    break
+            out.append("```" + lang)
+            out.extend(code)
+            out.append("```")
+            continue
+
+        # テーブル: table:name + 以降の深インデント・タブ区切り行
+        m = re.match(r"^table:(.*)$", text)
+        if m:
+            i += 1
+            rows = []
+            while i < n:
+                d2, t2 = parse_indent(lines[i])
+                if d2 > depth and lines[i].strip() != "":
+                    rows.append(t2.split("\t"))
+                    i += 1
+                else:
+                    break
+            out.extend(_render_table(rows))
+            continue
+
+        # 空行
+        if text.strip() == "":
+            out.append("")
+            i += 1
+            continue
+
+        # 見出し（行全体が装飾ブラケット、非インデント時）
+        m = re.match(r"^\[(\*+)\s+(.+)\]$", text)
+        if m and depth == 0:
+            stars = len(m.group(1))
+            inner = convert_inline(m.group(2), name_map, tag_style)
+            if stars >= 3:
+                out.append(f"## {inner}")
+            elif stars == 2:
+                out.append(f"### {inner}")
+            else:
+                out.append(f"**{inner}**")
+            i += 1
+            continue
+
+        # 引用
+        if text.startswith(">"):
+            body = text[1:].lstrip()
+            out.append("> " + convert_inline(body, name_map, tag_style))
+            i += 1
+            continue
+
+        # 通常行（インデントは箇条書きネストへ）
+        converted = convert_inline(text, name_map, tag_style)
+        if depth > 0:
+            out.append("  " * (depth - 1) + "- " + converted)
+        else:
+            out.append(converted)
+        i += 1
+
+    return "\n".join(out)

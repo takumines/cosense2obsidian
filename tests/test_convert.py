@@ -103,5 +103,38 @@ class TestConvertInline(unittest.TestCase):
         self.assertEqual(self._c("[$ x^2]"), "$x^2$")
 
 
+class TestConvertLines(unittest.TestCase):
+    def _c(self, lines, name_map=None, tag_style="wikilink"):
+        from src.convert import convert_lines
+        return convert_lines(lines, name_map or {}, tag_style)
+
+    def test_heading_levels(self):
+        out = self._c(["[*** Big]", "[** Mid]", "[* Bold]"])
+        self.assertEqual(out, "## Big\n### Mid\n**Bold**")
+
+    def test_quote(self):
+        self.assertEqual(self._c(["> hi [Page]"]), "> hi [[Page]]")
+
+    def test_nested_bullets(self):
+        out = self._c([" a", "　\tb"])
+        self.assertEqual(out, "- a\n  - b")
+
+    def test_blank_line(self):
+        self.assertEqual(self._c(["a", "", "b"]), "a\n\nb")
+
+    def test_code_block(self):
+        lines = ["code:python", " print(1)", " x = 2", "after"]
+        out = self._c(lines)
+        self.assertEqual(out, "```python\nprint(1)\nx = 2\n```\nafter")
+
+    def test_table(self):
+        lines = ["table:t", " h1\th2", " a\tb"]
+        out = self._c(lines)
+        self.assertEqual(
+            out,
+            "| h1 | h2 |\n| --- | --- |\n| a | b |",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
