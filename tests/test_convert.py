@@ -140,6 +140,15 @@ class TestConvertLines(unittest.TestCase):
             "| h1 | h2 |\n| --- | --- |\n| a | b |",
         )
 
+    def test_table_separated_by_blank_lines(self):
+        # テーブルは前後に空行を入れないとMarkdownとして認識されない
+        lines = ["- intro", "table:t", " h1\th2", " a\tb", "outro"]
+        out = self._c(lines)
+        self.assertEqual(
+            out,
+            "- intro\n\n| h1 | h2 |\n| --- | --- |\n| a | b |\n\noutro",
+        )
+
 
 class TestPage(unittest.TestCase):
     def test_frontmatter(self):

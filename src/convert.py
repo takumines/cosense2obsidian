@@ -168,7 +168,12 @@ def convert_lines(lines: list, name_map: dict = None, tag_style: str = "wikilink
                     i += 1
                 else:
                     break
+            # Markdownのテーブルは前後に空行が必要（箇条書き等と隣接すると非認識）
+            if out and out[-1] != "":
+                out.append("")
             out.extend(_render_table(rows))
+            if i < n and lines[i].strip() != "":
+                out.append("")
             continue
 
         # 空行
