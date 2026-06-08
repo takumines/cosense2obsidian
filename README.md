@@ -1,6 +1,6 @@
-# scrapbox-to-obsidian
+# cosense2obsidian
 
-Scrapbox（Cosense）プロジェクトを、**ページ間リンク・タグの関連性を保ったまま** Obsidian vault へ移行する CLI ツール。
+Cosense（Scrapbox）プロジェクトを、**ページ間リンク・タグの関連性を保ったまま** Obsidian vault へ移行する CLI ツール。
 
 - `[ページ名]` → `[[ページ名]]`（Obsidianのリンク/バックリンク/グラフビューに反映）
 - `#タグ` → `[[タグ]]`（`tag_style` で挙動を切替可能）
@@ -19,7 +19,7 @@ cp config.example.json config.json
 
 ## エクスポートの取得
 
-ブラウザで Scrapbox(Cosense) にログインした状態で、以下を取得して `data/{project}.json` に保存します。
+ブラウザで Cosense(Scrapbox) にログインした状態で、以下を取得して `data/{project}.json` に保存します。
 
 ```
 https://scrapbox.io/api/page-data/export/{project}.json
@@ -40,7 +40,7 @@ python -m src.cli --project myproj --input data/myproj.json --vault "/path/to/va
 
 ## 画像のローカル化
 
-Scrapbox の `scrapbox.io/files` 画像は有効期限付きの署名URLへリダイレクトされ、
+Cosense の `scrapbox.io/files` 画像は有効期限付きの署名URLへリダイレクトされ、
 Obsidian から直接表示できない。以下で画像を vault 内 `attachments/` にダウンロードし、
 ノートの埋め込みを `![[ファイル名]]` 形式へ書き換える（移行の本実行後に行う）。
 
