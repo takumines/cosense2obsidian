@@ -6,6 +6,8 @@ data/*.json
 config.json
 # 個人的な作業メモ
 NOTES.local.md
+# 実装プラン（HOW=どう作ったか。仕様specsのみ管理し、planは管理対象外）
+docs/superpowers/plans/
 
 # --- Python ---
 __pycache__/
