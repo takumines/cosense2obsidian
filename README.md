@@ -60,7 +60,3 @@ python -m unittest discover -s tests -v
 ## 設計
 
 詳細は [`docs/superpowers/specs/2026-06-07-scrapbox-to-obsidian-design.md`](docs/superpowers/specs/2026-06-07-scrapbox-to-obsidian-design.md) を参照。
-
-## ライセンス
-
-MIT（予定）
