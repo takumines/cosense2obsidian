@@ -38,6 +38,19 @@ python -m src.cli
 python -m src.cli --project myproj --input data/myproj.json --vault "/path/to/vault"
 ```
 
+## 画像のローカル化
+
+Scrapbox の `scrapbox.io/files` 画像は有効期限付きの署名URLへリダイレクトされ、
+Obsidian から直接表示できない。以下で画像を vault 内 `attachments/` にダウンロードし、
+ノートの埋め込みを `![[ファイル名]]` 形式へ書き換える（移行の本実行後に行う）。
+
+```bash
+python -m src.images --vault "/path/to/vault"
+
+# scrapbox.io/files の画像のみ対象にする場合
+python -m src.images --vault "/path/to/vault" --scrapbox-only
+```
+
 ## テスト
 
 ```bash
